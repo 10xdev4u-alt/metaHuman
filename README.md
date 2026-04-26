@@ -8,6 +8,7 @@ The documentation is organized into 30 specific documents covering architecture,
 
 ### Foundational Documents
 - [DOC 01: Project Overview & Scope Definition](docs/01-project-overview-scope-definition.md)
+- [DOC 02: MetaHuman Technology Deep Dive](docs/02-metahuman-technology-deep-dive.md)
 
 ## High-Level Architecture
 The system uses **Unreal Engine 5** for photorealistic rendering, **NVIDIA Audio2Face** for lip-sync, and a custom **STT -> LLM -> TTS** pipeline for real-time conversation.
