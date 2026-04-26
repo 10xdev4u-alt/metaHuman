@@ -12,8 +12,10 @@ The documentation is organized into 30 specific documents covering architecture,
 - [DOC 03: System Architecture — Variant A (External STT/TTS)](docs/03-system-architecture-variant-a.md)
 - [DOC 04: System Architecture — Variant B (Self-Hosted STT/TTS)](docs/04-system-architecture-variant-b.md)
 - [DOC 05: NVIDIA ACE Integration Blueprint](docs/05-nvidia-ace-integration-blueprint.md)
+- [DOC 06: Convai Integration Alternative](docs/06-convai-integration-alternative.md)
 - [DOC 07: Interview Flow Design & State Machine](docs/07-interview-flow-design-state-machine.md)
 - [DOC 08: Voice & Persona Design](docs/08-voice-persona-design.md)
+- [DOC 09: Question Bank Design & Management](docs/09-question-bank-design-management.md)
 
 ## High-Level Architecture
 The system uses **Unreal Engine 5** for photorealistic rendering, **NVIDIA Audio2Face** for lip-sync, and a custom **STT -> LLM -> TTS** pipeline for real-time conversation.
