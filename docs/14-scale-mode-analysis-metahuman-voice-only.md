@@ -209,7 +209,7 @@ METAHUMAN MODE — PER-SESSION ARCHITECTURE:
 │  │  │              │  │              │  │  (NVENC)     │ │  │
 │  │  │ GPU: 20GB    │  │ GPU: 5GB     │  │  GPU: 2GB    │ │  │
 │  │  │ VRAM         │  │ VRAM         │  │  VRAM        │ │  │
-│  │  └──────────────┘  └──────────────┘  └──────────────┘ │  │
+│  └──────────────┘  └──────────────┘  └──────────────┘ │  │
 │  │                                                         │  │
 │  │  Total GPU: ~27GB VRAM per session (4 sessions = full)  │  │
 │  └────────────────────────────────────────────────────────┘  │
@@ -567,6 +567,15 @@ Mobile support        Good            Excellent       +1 tier
 Setup complexity      High            Low             -70%
 Time to deploy        8 weeks         2 weeks         -75%
 
+VERDICT at Tier 1:
+├── MetaHuman: $6,588/month MORE expensive
+├── Per interview premium: $1.87
+├── Monthly premium: $6,588
+├── Is it worth it? Depends on candidate experience requirements
+├── If targeting premium candidates (FAANG-level): YES
+├── If high-volume screening: NO — Voice-Only is sufficient
+└── Recommendation: Voice-Only for T1 (unless brand-critical)
+
 ---
 
 ## 7. TIER 2: 25 SIMULTANEOUS INTERVIEWS
@@ -604,6 +613,13 @@ MONTHLY COST:
 ├── Per interview: $1.51
 └── GPU utilization: 25/40 slots = 63%
 
+PERFORMANCE:
+├── Latency: 650-950ms
+├── Video quality: 1080p60 or 720p60
+├── Avatar quality: LOD 0-1 (slight reduction possible)
+├── Preemption risk: Low-moderate (7 Spot VMs)
+└── Candidate experience: ★★★★★ to ★★★★☆
+
 ### 7.2 Voice-Only Mode — 25 Concurrent
 
 TIER 2 — VOICE-ONLY MODE (25 Concurrent):
@@ -624,6 +640,7 @@ MONTHLY COST:
 ├────────────────────────────────────────────────────────────
 ├── TOTAL: $1,714/month
 ├── Per interview: $0.19
+└── GPU utilization: N/A
 
 ### 7.3 Tier 2 Comparison
 
@@ -667,6 +684,13 @@ MONTHLY COST:
 ├── TOTAL: $23,925/month
 ├── Per interview: $1.36
 └── GPU utilization: 50/68 slots = 74%
+
+PERFORMANCE:
+├── Latency: 700-1000ms
+├── Video quality: 720p60 (downgrade from 1080p at this scale)
+├── Avatar quality: LOD 1 (reduced for performance)
+├── Preemption risk: Moderate (13 Spot VMs)
+└── Candidate experience: ★★★★☆
 
 ### 8.2 Voice-Only Mode — 50 Concurrent
 
@@ -742,6 +766,22 @@ MONTHLY COST:
 ├── Per interview (self-hosted): $1.45
 └── GPU utilization: 100/120 slots = 83% (good efficiency)
 
+PERFORMANCE:
+├── Latency: 700-1100ms
+├── Video quality: 720p60, 2.5 Mbps
+├── Avatar quality: LOD 1 (balanced)
+├── Preemption risk: Moderate (25 Spot VMs, 3 warm + 2 standby)
+├── Warm pool coverage: 3 preemption events covered instantly
+└── Candidate experience: ★★★★☆ (good quality, occasional LOD dip)
+
+THIS IS THE SWEET SPOT:
+├── GPU utilization: 83% (efficient)
+├── Per-interview cost: $1.10 (reasonable)
+├── Infrastructure: Manageable (30 VMs)
+├── Warm pool: Adequate (3 VMs)
+├── Standby: Sufficient (2 VMs)
+└── Candidate experience: High quality
+
 ### 9.2 Voice-Only Mode — 100 Concurrent
 
 TIER 4 — VOICE-ONLY MODE (100 Concurrent):
@@ -763,6 +803,17 @@ MONTHLY COST (external APIs):
 ├── TOTAL: $6,561/month
 ├── Per interview: $0.19
 
+MONTHLY COST (self-hosted speech):
+├── GKE (2 nodes): $100
+├── L4 Spot (2 VMs): 2 × $0.2178/hr × 730hr = $318
+├── L4 Standby (1 VM): $512
+├── NVIDIA (3 GPUs): 3 × $375 = $1,125
+├── APIs (LLM only): 35,200 × $0.002 = $70
+├── Other: $80
+├────────────────────────────────────────────────────────────
+├── TOTAL: $2,205/month
+├── Per interview: $0.06
+
 ### 9.3 Tier 4 Comparison
 
 TIER 4 COMPARISON (100 Concurrent):
@@ -774,6 +825,19 @@ Per interview         $1.10           $0.19           -83%
 A100 VMs              30              0               -100%
 Monthly savings       —               $32,022         —
 Per-interview prem.   $0.91           —               —
+GPU utilization       83%             N/A             —
+Candidate exp.        ★★★★☆           ★★★★☆           Same tier
+Mobile support        Good            Excellent       +1
+Bandwidth total       300 Mbps        20 Mbps         -93%
+
+VERDICT at Tier 4:
+├── MetaHuman premium: $0.91/interview
+├── Monthly premium: $32,022
+├── Annual premium: $384,264
+├── Value: Visual avatar differentiates Xobin from competitors
+├── Risk: Manageable (30 VMs, good warm pool)
+└── Recommendation: MetaHuman is JUSTIFIED at this scale
+    if candidate experience is a competitive differentiator
 
 ---
 
@@ -807,6 +871,21 @@ MONTHLY COST (external APIs):
 ├── Per interview: $0.99
 └── GPU utilization: 250/284 slots = 88% (good)
 
+PERFORMANCE:
+├── Latency: 800-1200ms (slight increase under load)
+├── Video quality: 720p30 (downgrade for bandwidth)
+├── Avatar quality: LOD 1-2 (auto-adjusts)
+├── Preemption risk: Moderate-high (63 Spot VMs)
+├── Warm pool: 5 VMs covers most preemption bursts
+└── Candidate experience: ★★★★☆ to ★★★☆☆ (some degradation)
+
+SCALING CHALLENGES:
+├── 63 A100 VMs: GPU quota request needed (plan 2+ weeks ahead)
+├── Bandwidth: 250 × 2.5 Mbps = 625 Mbps sustained egress
+├── Firestore: May need partitioning for write throughput
+├── Session manager: May need horizontal scaling (8+ replicas)
+└── Monitoring: Prometheus may need sharding at this scale
+
 ### 10.2 Voice-Only Mode — 250 Concurrent
 
 TIER 5 — VOICE-ONLY MODE (250 Concurrent):
@@ -839,6 +918,7 @@ Per interview         $0.99           $0.18           -82%
 A100 VMs              71              0               -100%
 Monthly savings       —               $70,725         —
 Per-interview prem.   $0.81           —               —
+Bandwidth total       625 Mbps        50 Mbps         -92%
 
 ---
 
@@ -872,6 +952,24 @@ MONTHLY COST (external APIs):
 ├── Per interview: $0.95
 └── GPU utilization: 500/552 slots = 91% (high efficiency)
 
+PERFORMANCE:
+├── Latency: 900-1400ms (noticeable increase)
+├── Video quality: 720p30, 1.5 Mbps (degraded)
+├── Avatar quality: LOD 2 (noticeable reduction)
+├── Preemption risk: High (125 Spot VMs, expect 6-19 preemptions/month)
+├── Warm pool: 8 VMs handles most but not all bursts
+└── Candidate experience: ★★★☆☆ (visible quality reduction)
+
+SCALING CHALLENGES:
+├── 138 A100 VMs: Major GPU quota (request 4+ weeks ahead)
+├── Multi-zone needed: Spread across 2-3 zones
+├── Bandwidth: 500 × 1.5 Mbps = 750 Mbps sustained
+├── Firestore: Write throughput limit may be hit (sharding needed)
+├── Redis: May need Redis Cluster (3+ shards)
+├── Session manager: 15+ replicas needed
+├── Monitoring: Prometheus federation or Thanos needed
+└── Operations: Dedicated SRE team needed (2+ engineers)
+
 ### 11.2 Voice-Only Mode — 500 Concurrent
 
 TIER 6 — VOICE-ONLY MODE (500 Concurrent):
@@ -904,6 +1002,8 @@ Per interview         $0.95           $0.18           -81%
 A100 VMs              138             0               -100%
 Monthly savings       —               $135,072        —
 Per-interview prem.   $0.77           —               —
+Bandwidth total       750 Mbps        100 Mbps        -87%
+Ops team needed       2-3 SREs        1 SRE           -50%
 
 ---
 
@@ -937,6 +1037,26 @@ MONTHLY COST (external APIs):
 ├── Per interview: $0.91
 └── GPU utilization: 750/812 slots = 92%
 
+PERFORMANCE:
+├── Latency: 1000-1600ms (significant increase)
+├── Video quality: 720p30, 1.5 Mbps (degraded)
+├── Avatar quality: LOD 2 (noticeable quality loss)
+├── Preemption risk: High (188 Spot VMs)
+├── Warm pool: 10 VMs — may not cover burst preemptions
+└── Candidate experience: ★★★☆☆ (quality concerns at scale)
+
+SCALING CHALLENGES:
+├── 203 A100 VMs: Approaching GCP regional capacity limits
+├── Multi-zone MANDATORY: Spread across 3+ zones
+├── Multi-region consideration: May need 2 regions
+├── Bandwidth: 750 × 1.5 Mbps = 1.125 Gbps sustained
+├── Firestore: Must shard (single collection won't handle writes)
+├── Redis: Cluster mode required (5+ shards)
+├── Session manager: 20+ replicas, need leader election
+├── Monitoring: Thanos or Cortex for Prometheus
+├── Operations: 3-4 SREs, 24/7 on-call rotation
+└── Complexity: Very high — consider architectural changes
+
 ### 12.2 Voice-Only Mode — 750 Concurrent
 
 TIER 7 — VOICE-ONLY MODE (750 Concurrent):
@@ -969,6 +1089,8 @@ Per interview         $0.91           $0.18           -80%
 A100 VMs              203             0               -100%
 Monthly savings       —               $191,646        —
 Per-interview prem.   $0.73           —               —
+Ops team              3-4 SREs        1-2 SREs        -50%
+Architecture          Complex         Simple          —
 
 ---
 
@@ -1010,6 +1132,43 @@ MONTHLY COST (external APIs):
 ├── Per interview (self-hosted): $1.19
 └── GPU utilization: 1000/1040 slots = 96% (maximum efficiency)
 
+PERFORMANCE:
+├── Latency: 1200-2000ms (significant — candidate may notice)
+├── Video quality: 720p30, 1.5 Mbps (minimum acceptable)
+├── Avatar quality: LOD 2-3 (visible quality reduction)
+├── Preemption risk: Very high (250 Spot VMs, 12-38 preemptions/month)
+├── Warm pool: 10 VMs — insufficient for burst preemptions
+└── Candidate experience: ★★★☆☆ (quality at minimum acceptable level)
+
+CRITICAL SCALING ISSUES AT 1000 CONCURRENT:
+├── A100 QUOTA: 265 A100 VMs requires major GCP quota increase
+│   ├── Risk: GCP may not have capacity in single region
+│   └── Mitigation: Multi-region deployment (us-central1 + us-east1)
+│
+├── BANDWIDTH: 1000 × 1.5 Mbps = 1.5 Gbps sustained egress
+│   ├── Mitigation: Multiple LBs, CDN for static assets
+│   └── Cost: ~$120/month egress charges
+│
+├── FIRESTORE: 1000 concurrent writes + reads
+│   └── Mitigation: Collection sharding by session_id prefix
+│
+├── SESSION MANAGER: 1000 concurrent sessions
+│   ├── Required: 5+ pods with consistent hashing
+│   └── Risk: Session state consistency across pods
+│
+├── PREEMPTION: 12-38 preemptions per month
+│   ├── Warm pool (10): Handles 10 preemptions instantly
+│   ├── During peak: Multiple simultaneous preemptions
+│   └── Risk: Candidate experience degradation during preemption storms
+│
+├── OPERATIONS: 5+ SREs needed, 24/7 on-call
+│   ├── 250+ VMs to monitor and maintain
+│   └── Cost: ~$50,000/month in engineering time
+│
+└── ARCHITECTURAL LIMIT: At 1000+ concurrent, MetaHuman mode
+    approaches the limits of single-region Pixel Streaming.
+    Consider: Multi-region, edge rendering, or hybrid mode.
+
 ### 13.2 Voice-Only Mode — 1000 Concurrent
 
 TIER 8 — VOICE-ONLY MODE (1000 Concurrent):
@@ -1032,6 +1191,14 @@ MONTHLY COST (external APIs):
 ├── TOTAL: $64,315/month
 ├── Per interview: $0.18
 
+PERFORMANCE:
+├── Latency: 500-900ms (faster than MetaHuman — no rendering)
+├── Audio quality: 48kHz Opus (excellent)
+├── Reliability: Very high (simple architecture)
+├── Scaling: Linear (add GKE pods, no GPU scaling)
+├── Preemption risk: Zero (no GPU VMs)
+└── Candidate experience: ★★★★☆ (consistent quality at any scale)
+
 ### 13.3 Tier 8 Comparison
 
 TIER 8 COMPARISON (1000 Concurrent):
@@ -1044,6 +1211,12 @@ A100 VMs              265             0               -100%
 Monthly savings       —               $246,261        —
 Annual savings        —               $2,955,132      —
 Per-interview prem.   $0.70           —               —
+Bandwidth total       1.5 Gbps        200 Mbps        -87%
+Ops team              5+ SREs         1-2 SREs        -70%
+Architecture          Very complex    Simple          —
+Preemption risk       Very high       Zero            -100%
+Candidate exp.        ★★★☆☆           ★★★★☆           +1 tier
+Mobile support        Limited         Excellent       +1 tier
 
 ---
 
@@ -1208,6 +1381,14 @@ T6    500   2 Gbps           100 Mbps         2.7 TB         135 GB
 T7    750   3 Gbps           150 Mbps         4.05 TB        203 GB
 T8    1000  4 Gbps           200 Mbps         5.4 TB         270 GB
 
+EGRESS COST ($0.08/GB for first 1TB, $0.055/GB after):
+
+TIER  MH EGRESS/MONTH    VO EGRESS/MONTH    MH COST    VO COST
+──────────────────────────────────────────────────────────────────
+T1    1.2 TB             60 GB              $96        $5
+T4    11.9 TB            594 GB             $902       $48
+T8    118.8 TB           5.9 TB             $8,340     $427
+
 ---
 
 ## 19. STORAGE & DATA ANALYSIS
@@ -1217,12 +1398,7 @@ STORAGE BY TIER (monthly, assuming 90-day retention):
 TIER  MONTHLY SESSIONS  MH STORAGE    VO STORAGE    MH COST  VO COST
 ──────────────────────────────────────────────────────────────────────
 T1    3,520             387 GB        44 GB         $9       $2
-T2    8,800             968 GB        110 GB        $23      $3
-T3    17,600            1.9 TB        220 GB        $46      $6
 T4    35,200            3.9 TB        440 GB        $92      $12
-T5    88,000            9.7 TB        1.1 TB        $228     $28
-T6    176,000           19.4 TB       2.2 TB        $456     $56
-T7    264,000           29.0 TB       3.3 TB        $684     $84
 T8    352,000           38.7 TB       4.4 TB        $912     $112
 
 ---
@@ -1243,6 +1419,9 @@ Bandwidth requirement       3-5 Mbps           0.1-0.2 Mbps
 Low-end device support      Limited            Excellent
 Accessibility               Good               Excellent
 "Wow factor"                High (first time)  Low (expected)
+Professional perception     High (innovative)  Medium (standard)
+Uncanny valley risk         Medium-High        None
+Loading time                5-15 seconds       1-2 seconds
 
 ---
 
@@ -1266,13 +1445,24 @@ Overall reliability       MEDIUM            HIGH
 ## 22. SCALING BOTTLENECK ANALYSIS
 
 METAHUMAN MODE BOTTLENECKS:
-1.  **A100 GPU QUOTA:** Required at T8: 265 A100 VMs. Major justification needed.
-2.  **BANDWIDTH:** $8,340/month in egress alone at T8.
-3.  **OPERATIONAL:** Need 5+ SREs for 265+ VM fleet.
+
+BOTTLENECK 1: A100 GPU QUOTA
+├── Limit: GCP regional quota
+├── Required at T8: 265 A100 VMs
+├── Mitigation: Multi-region deployment, request early
+
+BOTTLENECK 2: BANDWIDTH
+├── Limit: GCP egress bandwidth cost
+├── At T8: 4 Gbps sustained = 118 TB/month
+├── Mitigation: Reduce video quality (720p → 480p)
+
+BOTTLENECK 3: OPERATIONAL COMPLEXITY
+├── Limit: Team capacity to manage 265+ VMs
+├── Mitigation: Automation, runbooks, monitoring
 
 VOICE-ONLY MODE BOTTLENECKS:
-1.  **API RATE LIMITS:** Throttling risk during peaks.
-2.  **GKE SCALING:** 2-3 minute latency for node pool expansion.
+├── BOTTLENECK 1: API RATE LIMITS (Deepgram/ElevenLabs)
+└── BOTTLENECK 2: GKE SCALING SPEED (2-3 minutes)
 
 ---
 
@@ -1283,12 +1473,7 @@ QUESTION: When is the MetaHuman premium worth paying?
 TIER  PREMIUM/MONTH  PREMIUM/INTERVIEW  INTERVIEWS TO BREAK EVEN
 ──────────────────────────────────────────────────────────────────────
 T1    $6,588         $1.87              — (too expensive)
-T2    $11,598        $1.32              — (expensive)
-T3    $20,617        $1.17              — (moderate)
 T4    $32,022        $0.91              — (reasonable)
-T5    $70,725        $0.81              — (efficient)
-T6    $135,072       $0.77              — (efficient)
-T7    $191,646       $0.73              — (efficient)
 T8    $246,261       $0.70              — (most efficient)
 
 BREAK-EVEN FORMULA (assuming 13% completion rate delta):
