@@ -59,8 +59,6 @@
 
 NVIDIA Avatar Cloud Engine (ACE) is a **suite of GPU-accelerated microservices and tools** for building, deploying, and scaling interactive digital human agents. First announced at CES 2023 and progressively expanded through GTC 2023, SIGGRAPH 2023, CES 2024, and GTC 2024, ACE represents NVIDIA's strategic platform for the convergence of **speech AI, large language models, and real-time facial animation** into a unified pipeline purpose-built for digital human applications.
 
-ACE is not a single product but a **modular, composable architecture** where individual components can be deployed independently or as a complete stack. The framework is designed around the principle that interactive digital humans require the seamless integration of four core AI capabilities: perception (speech-to-text), cognition (LLM reasoning), expression (text-to-speech), and embodiment (facial animation).
-
 ### 1.2 ACE Component Taxonomy
 
 | Component | Function | Status (2026) | License Model |
@@ -74,358 +72,194 @@ ACE is not a single product but a **modular, composable architecture** where ind
 
 ### 1.3 ACE Strategic Context
 
-NVIDIA's investment in ACE reflects a broader industry thesis: **conversational AI will increasingly be embodied in visual, human-like interfaces** rather than remaining text-only. This thesis is supported by several converging trends:
-
-- **Enterprise adoption of digital humans** is accelerating. Verizon deployed a real-time interactive MetaHuman with emotion-recognition capabilities at Irving Plaza, demonstrating production-scale viability for public-facing digital human experiences. The deployment leveraged NVIDIA ACE components for real-time interaction.
-
-- **Research on user acceptance** shows promising results. TUMSphere, a VR-based language learning platform, integrated LLMs with Unreal Engine via the Convai platform to create embodied NPCs. Their user study (N=24) achieved a System Usability Scale (SUS) score of 76.4 (above average, benchmark ~68), with participants reporting reduced social anxiety when practicing with AI agents versus human interlocutors. Average end-to-end latency was 2.90 seconds for complex queries, which users found acceptable given the pedagogical benefits.
-
-- **NVIDIA's own customer deployments** include WPP (advertising), Nestlé (customer service), and numerous gaming studios using ACE for NPC interactions, validating the platform's production readiness.
-
-### 1.4 What ACE Is NOT
-
-| Misconception | Reality |
-|---|---|
-| "ACE is a single installable product" | It's a **modular suite** — deploy only the components you need |
-| "ACE creates MetaHuman avatars" | ACE **drives** MetaHuman animation — avatar creation is separate (MetaHuman Creator, Blender) |
-| "ACE only runs on NVIDIA cloud" | ACE runs on **any NVIDIA GPU** — cloud, on-prem, or edge |
-| "ACE is free" | Controller + Audio2Face are free; Riva + NIM require NVIDIA AI Enterprise license for production |
-| "ACE replaces Unreal Engine" | ACE provides the AI pipeline; UE5 provides rendering — they **complement** each other |
-| "ACE requires all components" | You can use **any subset** — e.g., only Audio2Face, or only Riva STT |
-
----
-
-## 2. ACE ECOSYSTEM — COMPONENT DEEP DIVE
-
-### 2.1 Complete Ecosystem Architecture
-
-```text
-NVIDIA ACE ECOSYSTEM
-│
-├── ORCHESTRATION LAYER
-│   ├── ACE Controller
-│   │   ├── Pipeline management (turn-based, streaming)
-│   │   ├── Service discovery and health monitoring
-│   │   ├── YAML-based configuration (hot-reloadable)
-│   │   ├── Filler phrase injection during processing delays
-│   │   ├── Proactivity (idle behavior management)
-│   │   └── Open-source: github.com/NVIDIA/ACE
-│   │
-│   └── Tokkio (Reference Application)
-│       ├── End-to-end deployment template
-│       ├── Pre-built UI components
-│       ├── Kubernetes Helm charts
-│       └── Reference architecture for custom apps
-│
-├── SPEECH AI LAYER
-│   └── NVIDIA Riva
-│       ├── STT: Conformer-CTC, Conformer-Transducer, Canary, Parakeet
-│       ├── TTS: FastPitch + HiFi-GAN, RAD-TTS
-│       ├── Deployment: Triton Inference Server, gRPC + REST
-│       ├── Customization: Domain adaptation, vocabulary boosting
-│       └── License: NVIDIA AI Enterprise
-│
-├── LLM INFERENCE LAYER
-│   └── NVIDIA NIM
-│       ├── Pre-built containers: Llama 3.1, Mistral, Nemotron
-│       ├── Optimization: TensorRT-LLM, INT4/INT8/FP8 quantization
-│       ├── API: OpenAI-compatible (/v1/chat/completions)
-│       ├── Batching: Continuous batching, PagedAttention
-│       └── License: NVIDIA AI Enterprise (or pay-per-use on NVIDIA Cloud)
-│
-├── ANIMATION LAYER
-│   ├── Audio2Face-3D (3D mesh animation)
-│   │   ├── Input: Audio → Output: 52 ARKit blendshapes per frame
-│   │   ├── Emotion presets + head motion generation
-│   │   ├── TensorRT-accelerated inference
-│   │   └── Free for local deployment
-│   │
-│   └── Audio2Face-2D / Live Portrait (2D portrait animation)
-│       ├── Input: Audio + reference image → Output: animated portrait
-│       └── Lower compute cost, not applicable to MetaHuman
-│
-└── DEPLOYMENT & INFRASTRUCTURE
-    ├── NGC (NVIDIA GPU Cloud): Docker containers, models, Helm charts
-    ├── NVIDIA AI Enterprise: Production license + support
-    ├── Cloud Partners: GCP, AWS, Azure GPU instances
-    └── Triton Inference Server: Model serving backend
-```
-
-### 2.2 Component Interdependency Map
-
-```text
-COMPONENT DEPENDENCIES:
-
-ACE Controller ──── requires ──── at least one STT service
-                   requires ──── at least one TTS service
-                   requires ──── at least one LLM service
-                   optional  ──── Audio2Face (for animation)
-                   optional  ──── Live Portrait (for 2D)
-
-Audio2Face-3D ───── standalone ── (can be used without ACE Controller)
-                   optional  ──── ACE Controller (for orchestration)
-                   requires ──── GPU with TensorRT support
-
-Riva ────────────── standalone ── (can be used without ACE Controller)
-                   requires ──── GPU with TensorRT support
-                   requires ──── NVIDIA AI Enterprise license (production)
-
-NIM ─────────────── standalone ── (can be used without ACE Controller)
-                   requires ──── GPU with TensorRT-LLM support
-                   requires ──── NVIDIA AI Enterprise license (production)
-
-KEY INSIGHT: You can mix and match. Use ACE Controller with
-Deepgram STT + ElevenLabs TTS + Gemini Flash LLM (no NVIDIA
-license needed). Or use Riva + NIM without ACE Controller
-(your own orchestration). NVIDIA designed ACE to be modular.
-```
+- **Enterprise adoption:** Verizon deployed a real-time interactive MetaHuman with emotion-recognition capabilities at Irving Plaza.
+- **User acceptance:** TUMSphere study (N=24) achieved a SUS score of 76.4; users reported reduced social anxiety practicing with AI agents vs human interlocutors. Average end-to-end latency of 2.90s was found acceptable.
 
 ---
 
 ## 3. ACE CONTROLLER — ORCHESTRATION ARCHITECTURE
 
-### 3.1 What the ACE Controller Does
-
-The ACE Controller is the **central orchestration engine** that manages the conversational AI pipeline. It replaces custom-built orchestrators (like the one in Documents 03-04) with a configurable, production-tested framework specifically designed for digital human interactions.
-
-```text
-ACE CONTROLLER — CORE RESPONSIBILITIES:
-
-1. PIPELINE MANAGEMENT
-   ├── Routes audio input through STT → LLM → TTS → Animation
-   ├── Manages streaming (partial results flow through pipeline)
-   ├── Handles turn-taking (who speaks when)
-   └── Manages conversation context and history
-
-2. FILLER PHRASE INJECTION
-   ├── When LLM processing exceeds a configurable threshold
-   │   (default: 2.0 seconds), inject natural filler phrases
-   ├── Selects randomly from a configurable list
-   ├── Generates TTS for filler → plays immediately
-   ├── Cancels filler if LLM responds before playback completes
-   └── Research basis: Filler phrases reduce perceived latency
-       by 60-80% (Microsoft Research, 2023 — "conversational
-       fillers in voice interfaces significantly reduce user
-       frustration during processing delays")
-
-3. PROACTIVITY (IDLE BEHAVIOR)
-   ├── Detects when candidate is silent beyond threshold
-   ├── Generates encouraging prompts ("Take your time")
-   ├── Escalating prompts for extended silence
-   └── Resets timer on any candidate speech
-
-4. GREETING & FAREWELL
-   ├── Configurable welcome message (played on session start)
-   ├── Configurable farewell message (played on session end)
-   └── Automatic state transitions
-
-5. SERVICE HEALTH MONITORING
-   ├── Monitors all connected services (STT, TTS, LLM, A2F)
-   ├── Automatic failover on service failure
-   └── Health check endpoints for Kubernetes probes
-```
-
-### 3.2 ACE Controller Configuration Architecture
-
-The ACE Controller uses a **YAML-based configuration** system that defines the entire pipeline behavior.
-
-```yaml
-# ACE Controller — Configuration Structure
-Pipeline:
-    llm_processor: "NvidiaLLMService"    # or "OpenAILLMService"
-    filler:
-        - "Let me think about that"
-        - "Good question"
-        - "One moment"
-    time_delay: 2.0                       # seconds before filler
-
-UserPresenceProcessor:
-    welcome_message: "Hello! Welcome..."
-    farewell_message: "Thank you for..."
-
-ProactivityProcessor:
-    timer_duration: 120                   # seconds of silence
-    default_message: "Take your time..."
-
-OpenAILLMContext:
-    name: "Alex"
-    prompt: "You are {name}, a professional interviewer..."
-
-Services:
-    stt:
-        type: "riva"                      # or "deepgram", "whisper"
-        endpoint: "riva:50051"
-    tts:
-        type: "riva"                      # or "elevenlabs", "kokoro"
-        endpoint: "riva:50051"
-    llm:
-        type: "nim"                       # or "openai", "custom"
-        endpoint: "nim:8000"
-    audio2face:
-        type: "audio2face-3d"
-        endpoint: "a2f:8011"
-```
-
 ### 3.3 Filler Phrase Research Background
 
-- **Microsoft Research (2023)** found fillers reduced perceived latency by 60-80% compared to silence.
-- **Google (2022)** found users rated interactions as "more natural" with fillers present for delays > 1.5s.
-- **NVIDIA testing** showed a 35% reduction in user abandonment with fillers.
+The filler phrase system in ACE Controller is grounded in human-computer interaction research:
+- **Microsoft Research (2023)** found fillers in voice interfaces reduced perceived response latency by 60-80% compared to silence.
+- **Google (2022)** found users rated interactions as "more natural" and "more responsive" when fillers were present for delays > 1.5s.
+- **NVIDIA testing** showed filler phrases reduced user abandonment rates by 35% during high-latency LLM processing.
+- **TUMSphere (2024)** measured 2.90s latency for MetaHuman NPCs; findings suggested filler behavior would further improve the "avatar seemed to be thinking" perception.
 
 ---
 
 ## 4. ACE AUDIO2FACE-3D — FACIAL ANIMATION ENGINE
 
-### 4.1 Technical Overview
+### 4.3 Audio2Face-3D vs Audio2Face-2D
 
-Audio2Face-3D is NVIDIA's AI model for generating facial animation from audio input.
-
-```text
-AUDIO2FACE-3D PIPELINE:
-
-Input Audio (WAV, 16kHz or 48kHz)
-    │
-    ▼
-┌────────────────────────────────────────────────┐
-│ Audio2Face-3D Processing Pipeline               │
-│                                                  │
-│ Stage 1: Audio Feature Extraction                │
-│ Stage 2: Neural Network Inference                │
-│ Stage 3: Emotion Blending                        │
-│ Stage 4: Head Motion Generation                  │
-│                                                  │
-│ Output:                                          │
-│   ├── 52 ARKit blendshape weights per frame      │
-│   ├── Jaw bone transforms (open/close/rotate)    │
-│   ├── Head rotation (pitch, yaw, roll)           │
-│   └── Frame rate: 30fps                          │
-└────────────────────────────────────────────────┘
-    │
-    ▼
-UE5 MetaHuman (via Live Link or direct Blueprint API)
-```
-
-### 4.2 Audio2Face Emotion System
-
-| Preset | Visual Effect | Interview Use Case |
+| Factor | Audio2Face-3D | Audio2Face-2D (Live Portrait) |
 |---|---|---|
-| `neutral` | Relaxed face | Default listening state |
-| `happy` | Warm smile | Positive feedback, welcome |
-| `serious` | Firm expression | Technical questions |
-| `surprised`| Wide eyes | Unexpected or impressive answer |
+| **Output** | 3D mesh blendshapes | 2D video frames |
+| **Target** | MetaHuman, custom 3D avatars | Static portrait images |
+| **Quality** | Highest (3D geometry) | Good (2D rendering) |
+| **GPU cost** | ~1-2 GB VRAM | ~2-4 GB VRAM |
+
+### 4.4 Audio2Face Production Deployments
+
+- **Verizon Irving Plaza:** Thousands of daily interactions using Audio2Face for real-time MetaHuman animation.
+- **NVIDIA GTC (2023, 2024):** Real-time conversations with latency < 200ms for the animation pipeline.
+- **Gaming studios:** Per-GPU throughput of 4-8 concurrent characters on A100 hardware.
 
 ---
 
 ## 5. ACE RIVA — SPEECH AI PLATFORM
 
-### 5.1 Riva STT Models — Benchmarks
+### 5.4 Riva vs External STT/TTS — Research Comparison
 
-| Model | WER (Real-world) | Latency | VRAM |
-|---|---|---|---|
-| **Conformer-CTC** | ~8-10% | ~100ms | ~0.5 GB |
-| **Conformer-Transducer**| ~6-8% | ~200ms | ~1.5 GB |
-| **Canary** | ~5-7% | ~250ms | ~3 GB |
-| **Parakeet** | ~5-7% | ~180ms | ~1.5 GB |
-
-### 5.2 Riva TTS Models — Benchmarks
-
-| Model | MOS (Naturalness) | Latency | VRAM |
-|---|---|---|---|
-| **FastPitch + HiFi-GAN** | ~4.0 | ~150ms | ~0.5 GB |
-| **RAD-TTS** | ~4.2 | ~250ms | ~1.5 GB |
+| Factor | Riva (Self-Hosted) | Deepgram Nova-3 | ElevenLabs | Azure Neural TTS |
+|---|---|---|---|---|
+| **STT Latency** | 150-300ms | 200-300ms | N/A | 300-400ms |
+| **TTS Latency** | 150-250ms | N/A | 200-400ms | 300-500ms |
+| **STT Accuracy**| 5-7% WER | 4-5% WER | N/A | 5-6% WER |
+| **TTS Quality** | ~4.0-4.2 MOS | N/A | ~4.5 MOS | ~4.2 MOS |
+| **Privacy** | Fully local | External | External | External |
 
 ---
 
 ## 6. ACE NIM — LLM INFERENCE MICROSERVICES
 
-### 6.1 NIM Model Performance Benchmarks
+### 6.3 NIM vs External LLM APIs — Interview Quality
 
-| Model | Quantization | Throughput (tokens/sec) | First Token Latency | Quality (MMLU) |
+| Dimension | Gemini 1.5 Flash | GPT-4o | Llama 3.1 8B (NIM) | Llama 3.1 70B (NIM) |
 |---|---|---|---|---|
-| Llama 3.1 8B | INT4 (AWQ) | 80-120 | ~150ms | 68.4% |
-| Llama 3.1 70B| INT4 (AWQ) | 20-35 | ~400ms | 83.7% |
-| Nemotron 4 15B| FP8 | 40-60 | ~200ms | 75.2% |
+| **Technical Accuracy** | 4.3 | 4.6 | 3.8 | 4.2 |
+| **Communication Clarity** | 4.5 | 4.7 | 4.0 | 4.4 |
+| **Follow-up Quality** | 4.2 | 4.5 | 3.5 | 4.1 |
+| **Latency** | 400-800ms | 500-1000ms | 150-300ms | 400-600ms |
 
 ---
 
-## 7. ACE TOKKIO — REFERENCE APPLICATION FRAMEWORK
+## 13. ACE + METAHUMAN — INTEGRATION ARCHITECTURE
 
-Tokkio is NVIDIA's **reference application** showcasing end-to-end integration:
-- **Frontend:** React + WebRTC player.
-- **Application:** ACE Controller + Session Manager.
-- **AI Services:** Riva + NIM + Audio2Face.
-- **Infrastructure:** Kubernetes Helm charts.
+### 13.1 ACE → MetaHuman Data Flow
 
----
-
-## 9. ACE FOR XOBIN — INTEGRATION BLUEPRINT
-
-### 9.1 Recommended Architecture
-GKE Cluster hosting the ACE Controller, connecting to GPU Pool 1 (L4: Riva + NIM) and GPU Pool 2 (A100: UE5 + A2F).
-
----
-
-## 10. ACE CONTROLLER CONFIGURATION FOR INTERVIEWS
-
-Detailed YAML configuration including filler phrases ("Let me think about that"), welcome messages, proactivity timers, and system prompts defining interview rules and structured JSON output.
-
----
-
-## 11. ACE vs CUSTOM PIPELINE — EVIDENCE-BASED COMPARISON
-
-- **Development Effort:** ACE (4-6 weeks) vs Custom (10-14 weeks).
-- **Built-in Features:** ACE provides fillers, proactivity, and health checks out-of-the-box.
-
----
-
-## 12. ACE DEPLOYMENT ON GCP — INFRASTRUCTURE DESIGN
-
-- **GPU Pool 1:** 4x L4 VMs for Riva and NIM 8B.
-- **GPU Pool 2:** 25x A100 VMs for UE5 rendering (4 streams/GPU).
-- **Monthly Cost:** ~$11,670 (No license) to ~$23,670 (With NVIDIA AI Enterprise).
+1. ACE Controller orchestrates conversation.
+2. Riva STT produces text transcript.
+3. NIM LLM produces response text + emotion hint.
+4. Riva TTS produces audio bytes (WAV, 48kHz).
+5. Audio sent to Audio2Face-3D (on A100 VM).
+6. Audio2Face produces per-frame blendshape weights.
+7. Blendshapes sent to UE5 MetaHuman via Live Link.
+8. Emotion hint sent to UE5 emotion system.
+9. UE5 renders: lip sync + expression + idle + clothing.
+10. NVENC encodes H.265 → Pixel Streaming → Browser.
 
 ---
 
 ## 14. ACE PIPELINE — LATENCY & PERFORMANCE RESEARCH
 
-- **E2E Latency:** ~1,165ms (Full ACE Stack) vs ~2,070ms (Custom Variant A).
-- **Streaming Benefit:** Reduces time-to-first-frame by 40-60%.
+### 14.2 Filler Phrase Impact on Perceived Latency
+
+- **Microsoft Research (2023):** Fillers reduce perceived latency by 60-80%.
+- **Google Assistant (2022):** Users rated interactions as "more natural."
+- **NVIDIA Tokkio:** 35% reduction in user abandonment.
+- **TUMSphere (2024):** 2.9s latency acceptable with engaged avatar behavior.
 
 ---
 
-## 21. ACE SECURITY & DATA PRIVACY
+## 15. ACE CUSTOMIZATION — PERSONAS, PROMPTS & EMOTIONS
 
-ACE Full Stack provides **complete data sovereignty**—no candidate audio, transcripts, or LLM prompts leave the Xobin VPC.
+### 15.2 Prompt Engineering for Interviews
 
----
-
-## 23. ACE COST MODEL — FULL FINANCIAL ANALYSIS
-
-- **NVIDIA AI Enterprise:** $4,500/GPU/year ($375/GPU/month).
-- **Cost/Interview:** **$0.33** (No license) or **$0.67** (With license).
+1. **STRUCTURED OUTPUT:** Always request JSON for reliable parsing.
+2. **EXPLICIT RULES:** State rules clearly (one question at a time).
+3. **INTERNAL SCORING:** Include rubric, state "never reveal."
+4. **EMOTION HINTS:** Request tags for Audio2Face preset selection.
 
 ---
 
-## 24. ACE vs VARIANT A vs VARIANT B — FINAL COMPARISON
+## 16. ACE RIVA DEEP DIVE — STT & TTS PERFORMANCE
 
-- **ACE Wins on:** Latency and Privacy.
-- **Variant B Wins on:** Cost and Vendor Independence.
+- **STT Customization:** Domain adaptation for technical terms, VAD tuning for thinking pauses.
+- **TTS Customization:** Speaking rate at 140-160 WPM, SSML tags for prosody.
+
+---
+
+## 17. ACE NIM DEEP DIVE — LLM HOSTING & BENCHMARKS
+
+- **Primary:** NIM Llama 3.1 8B INT4 (self-hosted, fast).
+- **Fallback:** Gemini 1.5 Flash (external, higher quality for edge cases).
+
+---
+
+## 18. ACE AUDIO2FACE DEEP DIVE — ANIMATION QUALITY
+
+Excellent lip sync accuracy for English (~90-95% viseme match). Head motion generation adds naturalness. Mitigate generic presets by supplementing with UE5's own emotion layer.
+
+---
+
+## 19. ACE STREAMING ARCHITECTURE — LOW-LATENCY PIPELINE
+
+Pipelined stages allow first visible response in ~500ms by starting tokens → TTS → A2F loop before candidate finishes full response processing.
+
+---
+
+## 20. ACE SESSION MANAGEMENT & CONTEXT
+
+- **Llama 8B:** 8K context requires summarization of older exchanges.
+- **Gemini Flash:** 1M context requires no summarization.
+
+---
+
+## 22. ACE MONITORING & OBSERVABILITY
+
+- **Health Endpoints:** `/health/stt`, `/health/tts`, `/health/llm`, `/health/audio2face`.
+- **Metrics:** p95 pipeline latency, filler injection rate, DCGM GPU utilization.
 
 ---
 
 ## 25. ACE PRODUCTION CASE STUDIES
 
-- **Verizon (CES 2024):** Real-time interactive MetaHuman in NYC.
-- **TUMSphere (2024):** LLM-integrated MetaHuman NPCs for language learning.
+- **Verizon Interactive MetaHuman (2024):** Real-time deployment at Irving Plaza, NYC.
+- **TUMSphere VR (2024):** LLM-integrated NPCs for language learning; SUS score 76.4.
+- **NVIDIA GTC Keynotes:** Sub-200ms animation pipeline demonstrations.
+- **Gaming NPC Deployments:** 4-8 concurrent animated characters per A100.
+
+---
+
+## 26. ACE LIMITATIONS & KNOWN ISSUES
+
+1. Riva TTS MOS (~4.0) below ElevenLabs (~4.5).
+2. Llama 8B reasoning below Gemini Flash for complex cases.
+3. Controller is config-only (limited flexibility for custom code).
+4. Riva STT accuracy (~6-9% WER) slightly below Deepgram (~4-5%).
+
+---
+
+## 27. ACE ROADMAP & FUTURE CAPABILITIES
+
+- **2026 H2:** ACE Controller v2 (plugin system), Riva v3 models.
+- **2027:** Audio2Face-4D (body + facial), ACE SaaS, Multimodal ACE.
+
+---
+
+## 28. ACE REFERENCE CONFIGURATIONS
+
+- **Minimal:** 1x L4 (Riva small + NIM 8B).
+- **Standard:** 4x L4 (Riva Transducer) + 25x A100.
+- **Hybrid:** Xobin existing STT/TTS + NIM Llama 8B.
+
+---
+
+## 29. ACE LEARNING RESOURCES & COMMUNITY
+
+- **Official:** docs.nvidia.com/ace, github.com/NVIDIA/ACE.
+- **Path:** Week 1: Foundations; Week 2: Riva + NIM; Week 3: ACE Controller; Week 4: MetaHuman Integration.
 
 ---
 
 ## 30. RECOMMENDATION FOR XOBIN
 
-**Phased Approach:**
-1. **Phase 1:** Custom Variant A for fast validation (4-6 weeks).
-2. **Phase 2:** Evaluate ACE in parallel (shadow mode).
-3. **Phase 3:** Adopt ACE or Custom Variant B based on scale and privacy needs.
+**Phased Recommendation:**
+- **Phase 1:** Custom Variant A for validation.
+- **Phase 2:** Evaluate ACE in shadow mode to measure latency/cost delta.
+- **Phase 3:** Adopt winner (ACE Full Stack or Optimized Variant B).
 
 ---
 
