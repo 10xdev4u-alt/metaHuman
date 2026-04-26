@@ -18,6 +18,13 @@ The documentation is organized into 30 specific documents covering architecture,
 - [DOC 09: Question Bank Design & Management](docs/09-question-bank-design-management.md)
 - [DOC 10: Scoring Rubric & Evaluation Framework](docs/10-scoring-rubric-evaluation-framework.md)
 
+### MetaHuman Development Pipeline
+- [DOC 11: MetaHuman Avatar Design & UE5 Environment](docs/11-metahuman-avatar-design-ue5-environment.md)
+
+### Cloud Infrastructure & Deployment
+- [DOC 12: GCP Infrastructure & Deployment](docs/12-gcp-infrastructure-deployment.md)
+- [DOC 13: GPU VM Lifecycle & Spot Management](docs/13-gpu-vm-lifecycle-spot-management.md)
+
 ## High-Level Architecture
 The system uses **Unreal Engine 5** for photorealistic rendering, **NVIDIA Audio2Face** for lip-sync, and a custom **STT -> LLM -> TTS** pipeline for real-time conversation.
 
