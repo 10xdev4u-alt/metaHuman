@@ -16,6 +16,7 @@ The documentation is organized into 30 specific documents covering architecture,
 - [DOC 07: Interview Flow Design & State Machine](docs/07-interview-flow-design-state-machine.md)
 - [DOC 08: Voice & Persona Design](docs/08-voice-persona-design.md)
 - [DOC 09: Question Bank Design & Management](docs/09-question-bank-design-management.md)
+- [DOC 10: Scoring Rubric & Evaluation Framework](docs/10-scoring-rubric-evaluation-framework.md)
 
 ## High-Level Architecture
 The system uses **Unreal Engine 5** for photorealistic rendering, **NVIDIA Audio2Face** for lip-sync, and a custom **STT -> LLM -> TTS** pipeline for real-time conversation.
