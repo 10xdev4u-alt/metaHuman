@@ -1208,14 +1208,6 @@ T6    500   2 Gbps           100 Mbps         2.7 TB         135 GB
 T7    750   3 Gbps           150 Mbps         4.05 TB        203 GB
 T8    1000  4 Gbps           200 Mbps         5.4 TB         270 GB
 
-EGRESS COST (calculated monthly):
-
-TIER  MH EGRESS/MONTH    VO EGRESS/MONTH    MH COST    VO COST
-──────────────────────────────────────────────────────────────────
-T1    1.2 TB             60 GB              $96        $5
-T4    11.9 TB            594 GB             $902       $48
-T8    118.8 TB           5.9 TB             $8,340     $427
-
 ---
 
 ## 19. STORAGE & DATA ANALYSIS
@@ -1225,7 +1217,12 @@ STORAGE BY TIER (monthly, assuming 90-day retention):
 TIER  MONTHLY SESSIONS  MH STORAGE    VO STORAGE    MH COST  VO COST
 ──────────────────────────────────────────────────────────────────────
 T1    3,520             387 GB        44 GB         $9       $2
+T2    8,800             968 GB        110 GB        $23      $3
+T3    17,600            1.9 TB        220 GB        $46      $6
 T4    35,200            3.9 TB        440 GB        $92      $12
+T5    88,000            9.7 TB        1.1 TB        $228     $28
+T6    176,000           19.4 TB       2.2 TB        $456     $56
+T7    264,000           29.0 TB       3.3 TB        $684     $84
 T8    352,000           38.7 TB       4.4 TB        $912     $112
 
 ---
@@ -1243,6 +1240,9 @@ Trust building              High (eye contact)  Medium (voice only)
 Emotional connection        High (expressions)  Low (no visual cues)
 Mobile experience           Good               Excellent
 Bandwidth requirement       3-5 Mbps           0.1-0.2 Mbps
+Low-end device support      Limited            Excellent
+Accessibility               Good               Excellent
+"Wow factor"                High (first time)  Low (expected)
 
 ---
 
@@ -1272,7 +1272,7 @@ METAHUMAN MODE BOTTLENECKS:
 
 VOICE-ONLY MODE BOTTLENECKS:
 1.  **API RATE LIMITS:** Throttling risk during peaks.
-2.  **FIRESTORE:** Collection hotspots (mitigated via sharding).
+2.  **GKE SCALING:** 2-3 minute latency for node pool expansion.
 
 ---
 
@@ -1283,7 +1283,12 @@ QUESTION: When is the MetaHuman premium worth paying?
 TIER  PREMIUM/MONTH  PREMIUM/INTERVIEW  INTERVIEWS TO BREAK EVEN
 ──────────────────────────────────────────────────────────────────────
 T1    $6,588         $1.87              — (too expensive)
+T2    $11,598        $1.32              — (expensive)
+T3    $20,617        $1.17              — (moderate)
 T4    $32,022        $0.91              — (reasonable)
+T5    $70,725        $0.81              — (efficient)
+T6    $135,072       $0.77              — (efficient)
+T7    $191,646       $0.73              — (efficient)
 T8    $246,261       $0.70              — (most efficient)
 
 BREAK-EVEN FORMULA (assuming 13% completion rate delta):
