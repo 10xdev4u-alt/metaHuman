@@ -18,6 +18,41 @@
 
 ---
 
+## TABLE OF CONTENTS
+
+1. [Variant A Definition & Scope](#1-variant-a-definition--scope)
+2. [Architecture Overview](#2-architecture-overview)
+3. [Complete System Diagram](#3-complete-system-diagram)
+4. [Component Inventory](#4-component-inventory)
+5. [Layer 1 — Candidate Browser](#5-layer-1--candidate-browser)
+6. [Layer 2 — WebRTC & Signaling](#6-layer-2--webrtc--signaling)
+7. [Layer 3 — WebSocket Gateway](#7-layer-3--websocket-gateway)
+8. [Layer 4 — External STT Integration](#8-layer-4--external-stt-integration)
+9. [Layer 5 — AI Engine (LLM + Interview Logic)](#9-layer-5--ai-engine-llm--interview-logic)
+10. [Layer 6 — External TTS Integration](#10-layer-6--external-tts-integration)
+11. [Layer 7 — Facial Animation (Audio2Face)](#11-layer-7--facial-animation-audio2face)
+12. [Layer 8 — MetaHuman Rendering (UE5)](#12-layer-8--metahuman-rendering-ue5)
+13. [Layer 9 — Pixel Streaming Delivery](#13-layer-9--pixel-streaming-delivery)
+14. [Complete Data Flow — Single Interview Turn](#14-complete-data-flow--single-interview-turn)
+15. [Complete Data Flow — Full Interview Lifecycle](#15-complete-data-flow--full-interview-lifecycle)
+16. [Latency Budget — Detailed Analysis](#16-latency-budget--detailed-analysis)
+17. [Error Handling & Fallback Chains](#17-error-handling--fallback-chains)
+18. [Session Management & State Persistence](#18-session-management--state-persistence)
+19. [Scaling Architecture](#19-scaling-architecture)
+20. [Security Architecture](#20-security-architecture)
+21. [Monitoring & Observability](#21-monitoring--observability)
+22. [Configuration Management](#22-configuration-management)
+23. [API Specifications](#23-api-specifications)
+24. [Service Communication Patterns](#24-service-communication-patterns)
+25. [Disaster Recovery & Failover](#25-disaster-recovery--failover)
+26. [Testing Strategy](#26-testing-strategy)
+27. [Deployment Architecture](#27-deployment-architecture)
+28. [Cost Model Summary](#28-cost-model-summary)
+29. [Variant A vs B Decision Framework](#29-variant-a-vs-b-decision-framework)
+30. [Migration Path to Variant B](#30-migration-path-to-variant-b)
+
+---
+
 ## 1. VARIANT A DEFINITION & SCOPE
 
 ### 1.1 What is Variant A?
@@ -45,16 +80,6 @@ VARIANT A CORE PRINCIPLE:
 | < 5,000 interviews/month | **Good** | API costs manageable |
 | Maximum audio quality needed | **Good** | Best-in-class TTS (ElevenLabs) |
 | Limited ML engineering capacity | **Good** | No model deployment needed |
-| Data privacy is critical | **Poor** | Audio sent to external APIs |
-| > 20,000 interviews/month | **Consider B** | Cost crossover point |
-
-### 1.3 External Service Options
-
-| Layer | Premium | Standard | Xobin Existing |
-|---|---|---|---|
-| **STT** | Deepgram Nova-3 | Google Cloud STT v2 | Xobin's current STT |
-| **TTS** | ElevenLabs Turbo v2.5 | Azure Neural TTS | Xobin's current TTS |
-| **LLM** | GPT-4o | Gemini 1.5 Flash | Gemini Flash (recommended) |
 
 ---
 
@@ -80,7 +105,7 @@ VARIANT A CORE PRINCIPLE:
 │                                                                 │
 │   ┌─────────────────────────────────────────────────────────┐  │
 │   │  LOAD BALANCER (Global Premium, Cloud Armor, TLS 1.3)   │  │
-└──────────────────────────┬──────────────────────────────┘  │
+│   └──────────────────────────┬──────────────────────────────┘  │
 │                              │                                  │
 │   ┌──────────────────────────▼──────────────────────────────┐  │
 │   │  GKE CLUSTER (Microservices)                             │  │
@@ -89,13 +114,6 @@ VARIANT A CORE PRINCIPLE:
 │   │  │ WebSocket│ │ Interview    │ │ Session Manager    │  │  │
 │   │  │ Gateway  │─│ Orchestrator │─│ + Analytics        │  │  │
 │   │  └──────────┘ └──────┬───────┘ └────────────────────┘  │  │
-│   │                      │                                   │  │
-│   │        ┌─────────────┼──────────────┐                   │  │
-│   │        ▼             ▼              ▼                    │  │
-│   │  ┌──────────┐ ┌──────────────┐ ┌──────────┐            │  │
-│   │  │ STT      │ │ LLM Service  │ │ TTS      │            │  │
-│   │  │ Proxy    │ │              │ │ Proxy    │            │  │
-│   │  └──────────┘ └──────────────┘ └──────────┘            │  │
 │   └──────────────────────────────────────────────────────────┘  │
 │                              │                                  │
 │   ┌──────────────────────────▼──────────────────────────────┐  │
@@ -105,8 +123,6 @@ VARIANT A CORE PRINCIPLE:
 │   │  │ UE5      │ │Audio2Face │ │ Pixel Streaming        │ │  │
 │   │  │MetaHuman │─┤(Local)    │─┤ (NVENC H.265)          │ │  │
 │   │  └──────────┘ └───────────┘ └────────────────────────┘ │  │
-│   │                                                          │  │
-│   │  25 VMs, 4 streams/GPU, 100 concurrent                  │  │
 │   └──────────────────────────────────────────────────────────┘  │
 │                                                                 │
 │   ┌──────────────────────────────────────────────────────────┐  │
@@ -127,18 +143,6 @@ VARIANT A CORE PRINCIPLE:
 │  └──────────────┘  └──────────────┘  └────────────────────┘ │
 └───────────────────────────────────────────────────────────────┘
 ```
-
-### 2.2 Architecture Principles
-
-| Principle | Implementation |
-|---|---|
-| **Separation of concerns** | Each layer handles one responsibility |
-| **External speech, internal render** | STT/TTS via APIs; rendering self-hosted |
-| **Session isolation** | Each interview runs in its own context |
-| **Graceful degradation** | Fallback chains for every external service |
-| **Cost awareness** | Every API call tracked; caching reduces redundant calls |
-| **Privacy by design** | Audio streamed, not stored (unless consented) |
-| **Scalability** | Stateless microservices scale horizontally; GPU VMs via MIG |
 
 ---
 
@@ -164,19 +168,6 @@ CANDIDATE BROWSER
 │  /*        → Cloud CDN (static assets)               │
 │  Cloud Armor: DDoS protection + rate limiting         │
 └──────────────────────────┬───────────────────────────┘
-                           │
-            ┌──────────────┼──────────────┐
-            │              │              │
-            ▼              ▼              ▼
-    ┌──────────────┐ ┌──────────┐ ┌──────────────┐
-    │ GKE          │ │ GPU VM   │ │ External     │
-    │ Microservices│ │ MIG      │ │ APIs         │
-    │              │ │          │ │              │
-    │ WS Gateway   │ │ Audio2Face│ │ Deepgram STT │
-    │ Orchestrator │ │ UE5      │ │ Gemini LLM   │
-    │ Session Mgr  │ │ MetaHuman│ │ ElevenLabs   │
-    │ Analytics    │ │ Pixel Str.│ │ TTS          │
-    └──────────────┘ └──────────┘ └──────────────┘
 ```
 
 ---
@@ -210,87 +201,40 @@ CANDIDATE BROWSER
 ## 5. LAYER 1 — CANDIDATE BROWSER
 
 ### 5.1 Browser Requirements
-
-| Requirement | Minimum | Recommended |
-|---|---|---|
-| **Browser** | Chrome 90, Edge 90, Safari 15 | Chrome latest |
-| **WebRTC** | Supported | Hardware H.265 decode |
-| **Internet** | 5 Mbps down / 1 Mbps up | 20 Mbps down / 5 Mbps up |
-| **Microphone** | Any built-in or external | Noise-canceling headset |
-
-### 5.2 Client Architecture (Snippet)
-
-```javascript
-// Core client architecture — simplified
-class XobinInterviewClient {
-    constructor(sessionId) {
-        this.sessionId = sessionId;
-        this.ws = null;       // WebSocket for audio + control
-        this.pc = null;       // RTCPeerConnection for video stream
-        this.audioContext = null;
-    }
-
-    async initialize() {
-        await this.setupAudioCapture();   // getUserMedia → AudioWorklet
-        await this.setupWebSocket();      // Control + audio upload
-        await this.setupWebRTC();         // Video stream from GPU VM
-        this.startAudioStreaming();       // Send 200ms PCM chunks
-    }
-
-    setupAudioCapture() {
-        // getUserMedia: 16kHz, mono, echo cancellation, noise suppression
-        // AudioWorklet: process 3200 samples (200ms) per chunk
-        // Convert Float32 → Int16 for WebSocket transmission
-    }
-}
-```
+- **Browser:** Chrome 90+, Edge 90+, Safari 15+.
+- **Network:** 5 Mbps down / 1 Mbps up minimum.
+- **Audio:** 16kHz mono capture via AudioWorklet.
 
 ---
 
-## 7. LAYER 3 — WEBSOCKET GATEWAY
+## 6. LAYER 2 — WebRTC & SIGNALING
 
-### 7.1 Responsibilities
-- **CONNECTION:** Accept/authenticate WebSocket, maintain session pool.
-- **AUDIO ROUTING:** Receive binary audio → buffer → forward to STT.
-- **MESSAGE ROUTING:** JSON control messages between candidate ↔ backend.
-- **STREAM MANAGEMENT:** Coordinate Pixel Stream assignment.
+### 6.1 WebRTC Setup
+Video (H.265) and Audio (Opus) flow between the GPU VM and the browser. Signaling is handled via the GKE WebSocket Gateway to assign instances from the MIG.
 
 ---
 
 ## 8. LAYER 4 — EXTERNAL STT INTEGRATION
 
-### 8.1 STT Proxy Architecture
-Input raw PCM (16kHz, 16-bit, mono), route via adapters (Deepgram Primary, Google Fallback) with circuit breaker patterns.
-
-### 8.2 Provider Comparison
-| Feature | Deepgram Nova-3 | Google Cloud STT v2 |
-|---|---|---|
-| **Latency** | ~200-300ms | ~300-500ms |
-| **Accuracy** | ~4-5% WER | ~5-7% WER |
+### 8.1 STT Proxy
+Input: 16kHz PCM. Provider Adapters: Deepgram (Primary), Google Cloud STT (Fallback). Circuit breaker auto-switches after 3 failures.
 
 ---
 
 ## 9. LAYER 5 — AI ENGINE (LLM + INTERVIEW LOGIC)
 
-### 9.1 Emotion Mapping
-| Interview State | Smile | Attentive | Curious | Encouraging | Thinking | Serious |
-|---|---|---|---|---|---|---|
-| **Welcome** | 0.7 | 0.8 | 0.0 | 0.5 | 0.0 | 0.0 |
-| **Listening** | 0.2 | 1.0 | 0.2 | 0.3 | 0.0 | 0.0 |
+### 9.1 Interview State Machine
+IDLE → WELCOME → QUESTIONING → LISTENING → EVALUATING → FOLLOW-UP → FAREWELL → COMPLETE.
+
+### 9.2 Emotion Mapping
+Direct mapping between interview states and MetaHuman emotion parameters (Smile, Attentiveness, Curiosity, etc.).
 
 ---
 
 ## 10. LAYER 6 — EXTERNAL TTS INTEGRATION
 
-### 10.1 TTS Proxy Architecture
-Text-to-speech with caching (Redis) for common phrases and pre-generated questions. Fallback chain: ElevenLabs → Azure → Google.
-
----
-
-## 11. LAYER 7 — FACIAL ANIMATION (Audio2Face)
-
-### 11.1 Audio2Face on GPU VM
-Runs locally on A100. Receives TTS audio (WAV 48kHz), outputs per-frame 52 ARKit blendshape weights to UE5 actor.
+### 10.1 TTS Proxy
+Adapters: ElevenLabs (Premium), Azure (Standard). Caching: Redis stores common phrases and pre-generated questions.
 
 ---
 
@@ -328,15 +272,54 @@ TOTAL: ~1,800ms (best case) — ~2,500ms (typical)
 
 ---
 
-## 28. COST MODEL SUMMARY
+## 17. ERROR HANDLING & FALLBACK CHAINS
 
-### 28.1 Monthly Cost (100 Concurrent / 35,200 Monthly)
+- **STT Fallback:** Deepgram → Google → Azure → UI Prompt.
+- **LLM Fallback:** Gemini Flash → GPT-4o-mini → Claude Haiku.
+- **TTS Fallback:** ElevenLabs → Azure → Google → Pre-recorded.
+
+---
+
+## 18. SESSION MANAGEMENT & STATE PERSISTENCE
+
+Firestore stores full session context (history, transcript, scores, emotion state). State is flushed every 10 seconds or on any state change event.
+
+---
+
+## 19. SCALING ARCHITECTURE
+
+- **GKE:** Auto-scales 3-20 pods based on CPU/Connections.
+- **GPU MIG:** Auto-scales 5-30 VMs based on session capacity (4 streams per A100).
+
+---
+
+## 21. MONITORING & OBSERVABILITY
+
+- **Tooling:** Cloud Monitoring + Grafana.
+- **Alerts:** >4s E2E latency, >90% GPU usage, >5% STT error rate.
+
+---
+
+## 28. COST MODEL SUMMARY
 
 | Component | TTS Choice | Monthly Cost | Cost/Interview |
 |---|---|---|---|
 | ElevenLabs TTS | Premium quality | ~$157,586 | **$4.48** |
 | Azure Neural TTS | Standard quality | ~$29,760 | **$0.85** |
 | Xobin Existing | Internal | **~$12,160** | **$0.35** |
+
+---
+
+## 29. VARIANT A vs B DECISION FRAMEWORK
+
+- **Use A:** For pilot phase, fastest time-to-market, or if existing contracts exist.
+- **Move to B:** When volume > 20k/mo or API costs exceed $10k/mo.
+
+---
+
+## 30. MIGRATION PATH TO VARIANT B
+
+8-week path: STT Migration (W1-2) → TTS Migration (W3-4) → L4 Pool Deployment (W5-6) → Final Validation (W7-8).
 
 ---
 
